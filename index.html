@@ -292,7 +292,6 @@ pImageInput.addEventListener('change', () => {
   imagePreview.src = URL.createObjectURL(file);
   imagePreview.style.display = 'block';
 });
- const email = document.getElementById('adminEmail').value.trim();
     window.adminLogin = async function(){
   try {
     if(!db) return toast('Supabase 연결 실패');
