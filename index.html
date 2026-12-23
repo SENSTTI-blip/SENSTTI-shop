@@ -69,8 +69,7 @@ function addCart(id){
 
   toast('장바구니에 담았습니다.');
 }
-
-  if (!grid) {
+if (!grid) {
     console.error('productGrid 요소를 찾을 수 없습니다.');
     return;
   }
@@ -92,6 +91,7 @@ function addCart(id){
       </article>`).join('')
     : '<div class="notice">판매 중인 상품이 없습니다.</div>';
 }
+
 function changeCart(id,d){let p=products.find(x=>x.id===id),q=(cart.get(id)||0)+d;if(q<=0)cart.delete(id);else if(q<=p.stock)cart.set(id,q);else toast('재고보다 많이 담을 수 없습니다.');renderCart()}
 function renderCart(){document.getElementById('cartCount').textContent=[...cart.values()].reduce((a,b)=>a+b,0);let entries=[...cart.entries()];document.getElementById('cartLines').innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>x.id===id);return `<div class="cartLine"><div><b>${esc(p.name)}</b><div class="muted">${money(p.price)} × ${q}</div></div><div class="qty"><button onclick="changeCart('${id}',-1)">−</button>${q}<button onclick="changeCart('${id}',1)">+</button></div></div>`}).join(''):'<p class="muted">장바구니가 비어 있습니다.</p>';document.getElementById('cartTotal').textContent=money(entries.reduce((s,[id,q])=>s+products.find(p=>p.id===id).price*q,0))+' 게임머니'}function openCart(){renderCart();document.getElementById('cartDialog').classList.add('show')}
 async function placeOrder(){let name=document.getElementById('buyerName').value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(name))return toast('닉네임은 영문·숫자·밑줄 3~16자여야 합니다.');let items=[...cart.entries()].map(([product_id,quantity])=>({product_id,quantity}));if(!items.length)return toast('상품을 담아주세요.');let {data,error}=await db.rpc('place_order',{p_minecraft_name:name,p_contact:document.getElementById('buyerContact').value.trim(),p_memo:document.getElementById('buyerMemo').value.trim(),p_items:items});if(error)return toast('주문 실패: '+error.message);cart.clear();closeDialog('cartDialog');document.getElementById('receipt').innerHTML=`주문번호: <b>${esc(data)}</b><p>닉네임: ${esc(name)}</p><p>게임 내에서 운영자에게 결제한 뒤 아이템 지급을 기다려주세요.</p>`;document.getElementById('receiptDialog').classList.add('show');await loadProducts();renderCart()}
