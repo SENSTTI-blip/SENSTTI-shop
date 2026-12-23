@@ -293,6 +293,11 @@ pImageInput.addEventListener('change', () => {
   imagePreview.style.display = 'block';
 });
  const email = document.getElementById('adminEmail').value.trim();
+    window.adminLogin = async function(){
+  try {
+    if(!db) return toast('Supabase 연결 실패');
+
+    const email = document.getElementById('adminEmail').value.trim();
     const password = document.getElementById('adminPassword').value;
 
     if(!email || !password) {
@@ -312,6 +317,7 @@ pImageInput.addEventListener('change', () => {
     toast('로그인 오류: ' + error.message);
   }
 };
+
 init();
 </script>
 </body>
