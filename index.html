@@ -265,3 +265,35 @@ function editProduct(p){editId.value=p.id;pName.value=p.name;pIcon.value=p.icon|
     toast('저장 오류: ' + error.message);
   }
 }
+// 카테고리 필터
+document.querySelectorAll('.filter').forEach(button => {
+  button.addEventListener('click', () => {
+    document.querySelectorAll('.filter').forEach(item => item.classList.remove('active'));
+    button.classList.add('active');
+    category = button.dataset.cat;
+    renderProducts();
+  });
+});
+
+// 사진 미리보기
+const pImageInput = document.getElementById('pImage');
+const imagePreview = document.getElementById('imagePreview');
+
+pImageInput.addEventListener('change', () => {
+  const file = pImageInput.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+    toast('이미지 파일은 5MB 이하만 가능합니다.');
+    pImageInput.value = '';
+    return;
+  }
+
+  imagePreview.src = URL.createObjectURL(file);
+  imagePreview.style.display = 'block';
+});
+
+init();
+</script>
+</body>
+</html>
