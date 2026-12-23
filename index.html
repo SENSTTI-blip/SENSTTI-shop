@@ -69,7 +69,6 @@ function addCart(id){
 
   toast('장바구니에 담았습니다.');
 }
-
   let a = products.filter(p => category === 'all' || p.category === category);
 
   grid.innerHTML = a.length
