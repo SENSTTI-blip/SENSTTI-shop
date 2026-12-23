@@ -28,8 +28,31 @@ const SUPABASE_URL='https://ykalqmglciqdfhpjlrdm.supabase.co';const SUPABASE_ANO
 const money=n=>Number(n).toLocaleString('ko-KR');function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}function closeDialog(id){document.getElementById(id).classList.remove('show')}
 async function init(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.includes('YOUR_'))return;db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);await loadProducts();const {data}=await db.auth.getSession();if(data.session)showAdminPanel();db.auth.onAuthStateChange((_e,s)=>s?showAdminPanel():hideAdminPanel())}
 async function loadProducts(){let {data,error}=await db.from('products').select('id,name,description,price,stock,category,icon,is_active').eq('is_active',true).order('created_at');if(error){toast('상품 조회 실패');return}products=data||[];renderProducts()}
-function renderProducts(){let a=products.filter(p=>category==='all'||p.category===category);document.getElementById('productGrid').innerHTML=a.length?a.map(p=>`<article class="card"><div class="visual">${esc(p.icon||'💎')}</div><div class="body"><h3>${esc(p.name)}</h3><p>${esc(p.description)}</p><div class="priceRow"><b>${money(p.price)} 게임머니</b><button class="btn primary" ${p.stock<1?'disabled':''} onclick="addCart('${p.id}')">${p.stock<1?'품절':'담기 +'}</button></div><div class="stock">재고 ${p.stock}개</div></div></article>`).join(''):'<div class="notice">판매 중인 상품이 없습니다.</div>'}
-function addCart(id){let p=products.find(x=>x.id===id),q=cart.get(id)||0;if(q>=p.stock)return toast('재고 수량을 초과할 수 없습니다.');cart.set(id,q+1);renderCart();toast('장바구니에 담았습니다.')}
+function renderProducts(){
+  const grid = document.getElementById('productGrid');
+
+  if (!grid) {
+    console.error('productGrid 요소를 찾을 수 없습니다.');
+    return;
+  }
+
+  let a = products.filter(p => category === 'all' || p.category === category);
+
+  grid.innerHTML = a.length
+    ? a.map(p => `<article class="card">
+        <div class="visual">${esc(p.icon || '💎')}</div>
+        <div class="body">
+          <h3>${esc(p.name)}</h3>
+          <p>${esc(p.description)}</p>
+          <div class="priceRow">
+            <b>${money(p.price)} 게임머니</b>
+            <button class="btn primary" ${p.stock < 1 ? 'disabled' : ''} onclick="addCart('${p.id}')">${p.stock < 1 ? '품절' : '담기 +'}</button>
+          </div>
+          <div class="stock">재고 ${p.stock}개</div>
+        </div>
+      </article>`).join('')
+    : '<div class="notice">판매 중인 상품이 없습니다.</div>';
+}
 function changeCart(id,d){let p=products.find(x=>x.id===id),q=(cart.get(id)||0)+d;if(q<=0)cart.delete(id);else if(q<=p.stock)cart.set(id,q);else toast('재고보다 많이 담을 수 없습니다.');renderCart()}
 function renderCart(){document.getElementById('cartCount').textContent=[...cart.values()].reduce((a,b)=>a+b,0);let entries=[...cart.entries()];document.getElementById('cartLines').innerHTML=entries.length?entries.map(([id,q])=>{let p=products.find(x=>x.id===id);return `<div class="cartLine"><div><b>${esc(p.name)}</b><div class="muted">${money(p.price)} × ${q}</div></div><div class="qty"><button onclick="changeCart('${id}',-1)">−</button>${q}<button onclick="changeCart('${id}',1)">+</button></div></div>`}).join(''):'<p class="muted">장바구니가 비어 있습니다.</p>';document.getElementById('cartTotal').textContent=money(entries.reduce((s,[id,q])=>s+products.find(p=>p.id===id).price*q,0))+' 게임머니'}function openCart(){renderCart();document.getElementById('cartDialog').classList.add('show')}
 async function placeOrder(){let name=document.getElementById('buyerName').value.trim();if(!/^[A-Za-z0-9_]{3,16}$/.test(name))return toast('닉네임은 영문·숫자·밑줄 3~16자여야 합니다.');let items=[...cart.entries()].map(([product_id,quantity])=>({product_id,quantity}));if(!items.length)return toast('상품을 담아주세요.');let {data,error}=await db.rpc('place_order',{p_minecraft_name:name,p_contact:document.getElementById('buyerContact').value.trim(),p_memo:document.getElementById('buyerMemo').value.trim(),p_items:items});if(error)return toast('주문 실패: '+error.message);cart.clear();closeDialog('cartDialog');document.getElementById('receipt').innerHTML=`주문번호: <b>${esc(data)}</b><p>닉네임: ${esc(name)}</p><p>게임 내에서 운영자에게 결제한 뒤 아이템 지급을 기다려주세요.</p>`;document.getElementById('receiptDialog').classList.add('show');await loadProducts();renderCart()}
