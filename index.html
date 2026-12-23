@@ -168,33 +168,76 @@ function editProduct(p){editId.value=p.id;pName.value=p.name;pIcon.value=p.icon|
   resetForm();
   await loadProducts();
   await loadAdminProducts();
-}async function deleteProduct(id){if(!confirm('상품을 판매 중지할까요?'))return;let {error}=await db.from('products').update({is_active:false}).eq('id',id);if(error)toast(error.message);else{toast('판매 중지했습니다.');loadProducts();loadAdminProducts()}}
-const pImageInput = document.getElementById('pImage');
-const imagePreview = document.getElementById('imagePreview');
+}async function saveProduct(){
+  try {
+    if(!db) return toast('Supabase 연결 실패');
 
-pImageInput.addEventListener('change', () => {
-  const file = pImageInput.files[0];
+    let name = pName.value.trim();
+    let price = Number(pPrice.value);
+    let stock = Number(pStock.value);
+    let file = document.getElementById('pImage').files[0];
 
-  if (!file) {
-    imagePreview.style.display = 'none';
-    imagePreview.removeAttribute('src');
-    return;
+    if(!name || !Number.isSafeInteger(price) || price < 0 ||
+       !Number.isSafeInteger(stock) || stock < 0) {
+      return toast('상품명·가격·재고를 확인해주세요.');
+    }
+
+    let imageUrl = null;
+
+    if(file) {
+      if(!file.type.startsWith('image/') || file.size > 5 * 1024 * 1024) {
+        return toast('사진은 이미지 파일 5MB 이하로 선택해주세요.');
+      }
+
+      const ext = file.name.split('.').pop().toLowerCase();
+      const path = crypto.randomUUID() + '.' + ext;
+
+      const {error: uploadError} = await db.storage
+        .from('product-images')
+        .upload(path, file);
+
+      if(uploadError) throw uploadError;
+
+      imageUrl = db.storage
+        .from('product-images')
+        .getPublicUrl(path).data.publicUrl;
+
+    } else if(editId.value) {
+      const {data, error} = await db.from('products')
+        .select('image_url')
+        .eq('id', editId.value)
+        .single();
+
+      if(error) throw error;
+      imageUrl = data.image_url;
+    }
+
+    const row = {
+      name,
+      icon: pIcon.value || '💎',
+      description: pDesc.value,
+      price,
+      stock,
+      category: pCategory.value,
+      is_active: pActive.checked,
+      image_url: imageUrl
+    };
+
+    const q = editId.value
+      ? db.from('products').update(row).eq('id', editId.value)
+      : db.from('products').insert(row);
+
+    const {error} = await q;
+
+    if(error) throw error;
+
+    toast('상품 저장 완료');
+    resetForm();
+    await loadProducts();
+    await loadAdminProducts();
+
+  } catch(error) {
+    console.error('상품 저장 오류:', error);
+    toast('저장 오류: ' + error.message);
   }
-
-  if (!file.type.startsWith('image/')) {
-    toast('이미지 파일만 선택할 수 있습니다.');
-    pImageInput.value = '';
-    return;
-  }
-
-  if (file.size > 5 * 1024 * 1024) {
-    toast('사진은 5MB 이하로 선택해주세요.');
-    pImageInput.value = '';
-    return;
-  }
-
-  imagePreview.src = URL.createObjectURL(file);
-  imagePreview.style.display = 'block';
-});
-document.querySelectorAll('.filter').forEach(b=>b.onclick=()=>{document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));b.classList.add('active');category=b.dataset.cat;renderProducts()});init();
-</script></body></html>
+}
