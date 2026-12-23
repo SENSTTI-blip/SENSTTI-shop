@@ -44,7 +44,11 @@ function renderProducts(){
 
   grid.innerHTML = a.length
     ? a.map(p => `<article class="card">
-        <div class="visual">${esc(p.icon || '💎')}</div>
+        <div class="visual">
+  ${p.image_url
+    ? `<img src="${esc(p.image_url)}" alt="${esc(p.name)}" style="width:100%;height:100%;object-fit:contain;">`
+    : esc(p.icon || '💎')}
+</div>
         <div class="body">
           <h3>${esc(p.name)}</h3>
           <p>${esc(p.description)}</p>
