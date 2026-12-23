@@ -30,7 +30,18 @@
 <script>
 const SUPABASE_URL='https://ykalqmglciqdfhpjlrdm.supabase.co';const SUPABASE_ANON_KEY='sb_publishable_vbYNgUNS1KAWhfUkBDPXOQ_lNgIx0E_';let db=null,products=[],cart=new Map(),category='all',channel=null;
 const money=n=>Number(n).toLocaleString('ko-KR');function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}function toast(s){let t=document.getElementById('toast');t.textContent=s;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2600)}function closeDialog(id){document.getElementById(id).classList.remove('show')}
-async function init(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.includes('YOUR_'))return;db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);await loadProducts();const {data}=await db.auth.getSession();if(data.session)showAdminPanel();db.auth.onAuthStateChange((_e,s)=>s?showAdminPanel():hideAdminPanel())}
+window.showAdmin = function(){
+  const section = document.getElementById('adminSection');
+
+  if(!section) {
+    alert('관리자 화면을 찾을 수 없습니다.');
+    return;
+  }
+
+  section.classList.remove('hidden');
+  section.scrollIntoView({behavior:'smooth'});
+};
+  async function init(){if(!SUPABASE_URL.startsWith('https://')||SUPABASE_ANON_KEY.includes('YOUR_'))return;db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);await loadProducts();const {data}=await db.auth.getSession();if(data.session)showAdminPanel();db.auth.onAuthStateChange((_e,s)=>s?showAdminPanel():hideAdminPanel())}
 async function loadProducts(){
   let {data,error}=await db.from('products')
     .select('id,name,description,price,stock,category,icon,is_active,image_url')
