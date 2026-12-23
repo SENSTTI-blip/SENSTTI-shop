@@ -316,12 +316,12 @@ pImageInput.addEventListener('change', () => {
     toast('로그인 오류: ' + error.message);
   }
 };
-window.deleteProduct = async function(id) {
-  if (!db) return toast('Supabase 연결 실패');
-
-  if (!confirm('정말 이 상품을 삭제하시겠습니까?')) return;
-
+window.deleteProduct = async (id) => {
   try {
+    if (!db) return toast('Supabase 연결 실패');
+
+    if (!confirm('정말 이 상품을 삭제하시겠습니까?')) return;
+
     const { error } = await db
       .from('products')
       .delete()
@@ -330,11 +330,12 @@ window.deleteProduct = async function(id) {
     if (error) throw error;
 
     toast('상품 삭제 완료');
+
     await loadProducts();
     await loadAdminProducts();
 
   } catch (error) {
-    console.error('상품 삭제 오류:', error);
+    console.error(error);
     toast('삭제 실패: ' + error.message);
   }
 };
