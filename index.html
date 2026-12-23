@@ -292,7 +292,26 @@ pImageInput.addEventListener('change', () => {
   imagePreview.src = URL.createObjectURL(file);
   imagePreview.style.display = 'block';
 });
+ const email = document.getElementById('adminEmail').value.trim();
+    const password = document.getElementById('adminPassword').value;
 
+    if(!email || !password) {
+      return toast('이메일과 비밀번호를 입력해주세요.');
+    }
+
+    const {error} = await db.auth.signInWithPassword({
+      email,
+      password
+    });
+
+    if(error) {
+      toast('로그인 실패: ' + error.message);
+    }
+
+  } catch(error) {
+    toast('로그인 오류: ' + error.message);
+  }
+};
 init();
 </script>
 </body>
