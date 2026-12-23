@@ -1,0 +1,5 @@
+[functions.order-notify]
+verify_jwt = false
+
+[functions.game-payment-callback]
+verify_jwt = false
